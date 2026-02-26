@@ -10,6 +10,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@repo/database": "*",
     "@repo/ui": "*",
     "next": "^15.2.1",
     "react": "^19.0.0",
