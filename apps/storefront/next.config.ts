@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next'
+import { withSentryConfig } from '@sentry/nextjs'
 
 const nextConfig: NextConfig = {
-  // Transpile shared packages from the monorepo
   transpilePackages: ['@repo/ui'],
 
   images: {
@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // These headers improve security for a production site
   async headers() {
     return [
       {
@@ -35,4 +34,19 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG ?? 'northeastern-university-gj',
+  project: process.env.SENTRY_PROJECT ?? 'ecommerce',
+
+  // Spread authToken only when it is defined to satisfy exactOptionalPropertyTypes.
+  ...(process.env.SENTRY_AUTH_TOKEN ? { authToken: process.env.SENTRY_AUTH_TOKEN } : {}),
+
+  silent: !process.env.CI,
+
+  // Disable source map uploads locally where there is no auth token.
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+  },
+
+  autoInstrumentServerFunctions: true,
+})
