@@ -6,8 +6,13 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // POSTGRES_PRISMA_URL is the pooled connection with connect_timeout set,
+  // which is what Neon recommends for Prisma at runtime.
+  url       = env("POSTGRES_PRISMA_URL")
+  // directUrl bypasses pgBouncer so Prisma can run migrations safely.
+  // pgBouncer does not support the session-level commands that migrations need.
+  directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 // ---------------------------------------------------------------------------
