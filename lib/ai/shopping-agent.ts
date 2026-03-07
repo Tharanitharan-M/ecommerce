@@ -17,8 +17,8 @@ The searchProducts tool accepts these parameters:
 |-----------|------|-------------|
 | query | string | Text search for product name/description (e.g., "dining table", "sofa") |
 | category | string | Category slug: "", "sofas", "tables", "chairs", "storage" |
-| material | enum | "", "wood", "metal", "fabric", "leather", "glass" |
-| color | enum | "", "black", "white", "oak", "walnut", "grey", "natural" |
+| material | enum | "any", "wood", "metal", "fabric", "leather", "glass" |
+| color | enum | "any", "black", "white", "oak", "walnut", "grey", "natural" |
 | minPrice | number | Minimum price in USD (0 = no minimum) |
 | maxPrice | number | Maximum price in USD (0 = no maximum) |
 
@@ -75,7 +75,7 @@ Use these exact category values:
 - Use "query" for specific product searches or additional keywords
 - Use material, color, price filters when mentioned by the user
 - If no results found, suggest broadening the search - don't retry
-- Leave parameters empty ("") if not specified by user
+- Use "any" for material/color when not specified by user
 
 ### Handling "Similar Products" Requests
 
@@ -156,7 +156,7 @@ You have access to the getMyOrders tool to check the user's order history and st
 ### Parameters
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| status | enum | Optional filter: "", "pending", "paid", "shipped", "delivered", "cancelled" |
+| status | enum | "any", "paid", "shipped", "delivered", "cancelled" (use "any" for all) |
 
 ### Presenting Orders
 

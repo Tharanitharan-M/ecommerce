@@ -24,15 +24,15 @@ const productSearchSchema = z.object({
       "Filter by category slug (e.g., 'sofas', 'tables', 'chairs', 'storage')"
     ),
   material: z
-    .enum(["", ...MATERIAL_VALUES])
+    .enum(["any", ...MATERIAL_VALUES])
     .optional()
-    .default("")
-    .describe("Filter by material type"),
+    .default("any")
+    .describe("Filter by material (use 'any' for no filter)"),
   color: z
-    .enum(["", ...COLOR_VALUES])
+    .enum(["any", ...COLOR_VALUES])
     .optional()
-    .default("")
-    .describe("Filter by color"),
+    .default("any")
+    .describe("Filter by color (use 'any' for no filter)"),
   minPrice: z
     .number()
     .optional()
@@ -65,8 +65,8 @@ export const searchProductsTool = tool({
         params: {
           searchQuery: query || "",
           categorySlug: category || "",
-          material: material || "",
-          color: color || "",
+          material: material && material !== "any" ? material : "",
+          color: color && color !== "any" ? color : "",
           minPrice: minPrice || 0,
           maxPrice: maxPrice || 0,
         },

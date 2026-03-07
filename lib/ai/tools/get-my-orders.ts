@@ -11,10 +11,10 @@ import type { ORDERS_BY_USER_QUERYResult } from "@/sanity.types";
 
 const getMyOrdersSchema = z.object({
   status: z
-    .enum(["", ...ORDER_STATUS_VALUES])
+    .enum(["any", ...ORDER_STATUS_VALUES])
     .optional()
-    .default("")
-    .describe("Filter orders by status (leave empty for all orders)"),
+    .default("any")
+    .describe("Filter orders by status (use 'any' for all orders)"),
 });
 
 export interface OrderSummary {
@@ -67,7 +67,7 @@ export function createGetMyOrdersTool(userId: string | null) {
 
         // Filter by status if provided
         let filteredOrders = orders as ORDERS_BY_USER_QUERYResult;
-        if (status) {
+        if (status && status !== "any") {
           filteredOrders = filteredOrders.filter(
             (order) => order.status === status
           );
