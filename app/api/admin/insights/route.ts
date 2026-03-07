@@ -283,10 +283,10 @@ Generate insights in the required JSON format.`,
       // Fallback insights if parsing fails
       insights = {
         salesTrends: {
-          summary: `Revenue this week: £${currentRevenue.toFixed(2)} (${revenueChange > 0 ? "+" : ""}${revenueChange.toFixed(1)}% vs last week)`,
+          summary: `Revenue this week: $${currentRevenue.toFixed(2)} (${revenueChange > 0 ? "+" : ""}${revenueChange.toFixed(1)}% vs last week)`,
           highlights: [
             `${revenuePeriod.currentOrderCount || 0} orders this week`,
-            `Average order value: £${avgOrderValue.toFixed(2)}`,
+            `Average order value: $${avgOrderValue.toFixed(2)}`,
             topProducts[0]
               ? `Top seller: ${topProducts[0].name}`
               : "No sales data yet",
