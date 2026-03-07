@@ -1,4 +1,5 @@
-import { gateway, type Tool, ToolLoopAgent } from "ai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { type Tool, ToolLoopAgent } from "ai";
 import { searchProductsTool } from "./tools/search-products";
 import { createGetMyOrdersTool } from "./tools/get-my-orders";
 
@@ -201,8 +202,14 @@ export function createShoppingAgent({ userId }: ShoppingAgentOptions) {
     tools.getMyOrders = getMyOrdersTool;
   }
 
+  const google = createGoogleGenerativeAI({
+    apiKey:
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY ??
+      process.env.AI_GATEWAY_API_KEY,
+  });
+
   return new ToolLoopAgent({
-    model: gateway("anthropic/claude-sonnet-4.5"),
+    model: google("gemini-3-flash-preview"),
     instructions,
     tools,
   });

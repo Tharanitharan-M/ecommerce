@@ -1,4 +1,5 @@
-import { generateText, gateway } from "ai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { generateText } from "ai";
 import { client } from "@/sanity/lib/client";
 import {
   ORDERS_LAST_7_DAYS_QUERY,
@@ -210,8 +211,14 @@ export async function GET() {
     };
 
     // Generate AI insights
+    const google = createGoogleGenerativeAI({
+      apiKey:
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY ??
+        process.env.AI_GATEWAY_API_KEY,
+    });
+
     const { text } = await generateText({
-      model: gateway("anthropic/claude-sonnet-4"),
+      model: google("gemini-3-flash-preview"),
       system: `You are an expert e-commerce analytics assistant. Analyze the provided store data and generate actionable insights for the store admin.
 
 Your response must be valid JSON with this exact structure:
