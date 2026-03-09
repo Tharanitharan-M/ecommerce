@@ -1,4 +1,4 @@
-.PHONY: dev webhook start test test-unit test-coverage test-watch
+.PHONY: dev webhook start test test-unit test-integration test-coverage test-watch
 
 # Run Next.js dev server
 dev:
@@ -23,6 +23,10 @@ test:
 # Run unit tests only
 test-unit:
 	npm run test:unit
+
+# Run integration tests only
+test-integration:
+	npm run test:integration
 
 # Run tests with coverage report
 test-coverage:
