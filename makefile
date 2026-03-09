@@ -1,4 +1,4 @@
-.PHONY: dev webhook start test test-unit test-integration test-coverage test-watch
+.PHONY: dev webhook start test test-unit test-integration test-e2e test-coverage test-watch
 
 # Run Next.js dev server
 dev:
@@ -27,6 +27,14 @@ test-unit:
 # Run integration tests only
 test-integration:
 	npm run test:integration
+
+# Install Playwright browsers (run once before first E2E test)
+test-e2e-install:
+	npx playwright install chromium
+
+# Run E2E tests (requires dev server, starts automatically)
+test-e2e:
+	npm run test:e2e
 
 # Run tests with coverage report
 test-coverage:
