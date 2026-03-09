@@ -1,4 +1,4 @@
-.PHONY: dev webhook start
+.PHONY: dev webhook start test test-unit test-coverage test-watch
 
 # Run Next.js dev server
 dev:
@@ -15,3 +15,19 @@ start:
 	@osascript -e 'tell application "Terminal" to do script "cd $(shell pwd) && npm run dev"'
 	@osascript -e 'tell application "Terminal" to do script "cd $(shell pwd) && stripe listen --forward-to localhost:3000/api/webhooks/stripe"'
 	@echo "Opened two Terminal windows: dev server + Stripe webhook"
+
+# Run all unit tests
+test:
+	npm run test
+
+# Run unit tests only
+test-unit:
+	npm run test:unit
+
+# Run tests with coverage report
+test-coverage:
+	npm run test:coverage
+
+# Run tests in watch mode (for TDD)
+test-watch:
+	npm run test:watch
