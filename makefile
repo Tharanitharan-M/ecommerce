@@ -1,0 +1,17 @@
+.PHONY: dev webhook start
+
+# Run Next.js dev server
+dev:
+	npm run dev
+
+# Run Stripe webhook listener (forwards events to local API)
+# Requires: Stripe CLI installed (brew install stripe/stripe-cli/stripe)
+# Uses the webhook secret printed by this command in your .env as STRIPE_WEBHOOK_SECRET
+webhook:
+	stripe listen --forward-to localhost:3000/api/webhooks/stripe
+
+# macOS: Open both in separate Terminal windows with one command
+start:
+	@osascript -e 'tell application "Terminal" to do script "cd $(shell pwd) && npm run dev"'
+	@osascript -e 'tell application "Terminal" to do script "cd $(shell pwd) && stripe listen --forward-to localhost:3000/api/webhooks/stripe"'
+	@echo "Opened two Terminal windows: dev server + Stripe webhook"
