@@ -7,7 +7,17 @@ const isProtectedRoute = createRouteMatcher([
   "/checkout/success",
 ]);
 
+const isAdminRoute = createRouteMatcher(["/admin(.*)", "/api/admin(.*)"]);
+
 export default clerkMiddleware(async (auth, req) => {
+  if (isAdminRoute(req)) {
+    // auth.protect() redirects unauthenticated browser requests to the Clerk sign-in page.
+    // For unauthenticated API requests it returns 404 (Clerk convention).
+    // TODO: Replace with a role-based check once Clerk org roles are configured:
+    //   await auth.protect(has => has({ role: "org:admin" }))
+    await auth.protect();
+  }
+
   if (isProtectedRoute(req)) {
     await auth.protect();
   }
