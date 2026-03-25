@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
 import { client } from "@/sanity/lib/client";
@@ -70,6 +71,24 @@ export async function GET() {
   const { userId } = await auth();
   if (!userId) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Rate limit: 10 requests per 5 minutes per admin user (each call triggers AI inference)
+  const { allowed, resetAt } = rateLimit(userId, {
+    limit: 10,
+    windowMs: 5 * 60_000,
+  });
+
+  if (!allowed) {
+    return Response.json(
+      { error: "Rate limit exceeded. Please wait before refreshing insights." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((resetAt - Date.now()) / 1000)),
+        },
+      }
+    );
   }
 
   try {
