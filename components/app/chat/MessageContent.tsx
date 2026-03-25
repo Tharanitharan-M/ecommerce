@@ -1,6 +1,20 @@
 import Link from "next/link";
 import Markdown from "react-markdown";
 
+/**
+ * Allows only http:, https:, and internal relative paths.
+ * Blocks javascript:, data:, vbscript:, blob:, and any other protocol.
+ */
+function isSafeHref(href: string): boolean {
+  if (href.startsWith("/")) return true;
+  try {
+    const { protocol } = new URL(href);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 interface MessageContentProps {
   content: string;
   closeChat: () => void;
@@ -21,7 +35,7 @@ export function MessageContent({
     <Markdown
       components={{
         a: ({ href, children }) => {
-          if (!href) return <span>{children}</span>;
+          if (!href || !isSafeHref(href)) return <span>{children}</span>;
           const isInternalLink = href.startsWith("/");
           if (isInternalLink) {
             return (
