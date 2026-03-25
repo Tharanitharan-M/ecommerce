@@ -56,14 +56,28 @@ export function useDebouncedValue<T>(value: T, delay: number = 300): T {
   return debouncedValue;
 }
 
+/**
+ * Sanitizes user input for safe interpolation into GROQ match patterns.
+ * Uses an allowlist: alphanumeric, spaces, hyphens, underscores, dots, and @
+ * (@ is included to support email address searching in order search).
+ * Caps at 100 chars to prevent excessively large queries.
+ */
+function sanitizeGroqInput(input: string): string {
+  return input
+    .replace(/[^a-zA-Z0-9 \-_.@]/g, "")
+    .trim()
+    .slice(0, 100);
+}
+
 // Hook to build GROQ filter for product search
 export function useProductSearchFilter(searchQuery: string) {
   const debouncedQuery = useDebouncedValue(searchQuery, 300);
 
   const filter = useMemo(() => {
-    if (!debouncedQuery.trim()) return undefined;
+    const safe = sanitizeGroqInput(debouncedQuery);
+    if (!safe) return undefined;
     // Search in name - GROQ match operator
-    return `name match "*${debouncedQuery}*"`;
+    return `name match "*${safe}*"`;
   }, [debouncedQuery]);
 
   return { filter, isSearching: searchQuery !== debouncedQuery };
@@ -74,9 +88,10 @@ export function useOrderSearchFilter(searchQuery: string) {
   const debouncedQuery = useDebouncedValue(searchQuery, 300);
 
   const filter = useMemo(() => {
-    if (!debouncedQuery.trim()) return undefined;
+    const safe = sanitizeGroqInput(debouncedQuery);
+    if (!safe) return undefined;
     // Search in orderNumber and email
-    return `orderNumber match "*${debouncedQuery}*" || email match "*${debouncedQuery}*"`;
+    return `orderNumber match "*${safe}*" || email match "*${safe}*"`;
   }, [debouncedQuery]);
 
   return { filter, isSearching: searchQuery !== debouncedQuery };
