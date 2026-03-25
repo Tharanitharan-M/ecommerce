@@ -68,7 +68,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
     if (existingOrder) {
       console.log(
-        `Webhook already processed for payment ${stripePaymentId}, skipping`
+        "Webhook already processed for this session, skipping"
       );
       return;
     }
@@ -165,7 +165,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       createdAt: new Date().toISOString(),
     });
 
-    console.log(`Order created: ${order._id} (${orderNumber})`);
+    console.log("Order created successfully");
 
     // Decrease stock for all products in a single transaction
     await productIds
