@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("Webhook signature verification failed:", message);
     return NextResponse.json(
-      { error: `Webhook Error: ${message}` },
+      { error: "Webhook signature verification failed" },
       { status: 400 }
     );
   }
@@ -146,7 +146,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       : undefined;
 
     // Create order in Sanity with customer reference
-    const order = await writeClient.create({
+    await writeClient.create({
       _type: "order",
       orderNumber,
       ...(sanityCustomerId && {
