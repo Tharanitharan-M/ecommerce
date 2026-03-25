@@ -1,3 +1,4 @@
+import { auth } from "@clerk/nextjs/server";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
 import { client } from "@/sanity/lib/client";
@@ -66,6 +67,11 @@ interface RevenuePeriod {
 }
 
 export async function GET() {
+  const { userId } = await auth();
+  if (!userId) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     // Calculate date ranges
     const now = new Date();
