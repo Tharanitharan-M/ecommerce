@@ -83,12 +83,34 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     } = session.metadata ?? {};
 
     if (!clerkUserId || !productIdsString || !quantitiesString) {
-      console.error("Missing metadata in checkout session");
+      console.error("Missing required metadata fields in checkout session");
       return;
     }
 
-    const productIds = productIdsString.split(",");
-    const quantities = quantitiesString.split(",").map(Number);
+    const productIds = productIdsString.split(",").map((id) => id.trim());
+    const rawQuantities = quantitiesString.split(",");
+
+    if (productIds.length !== rawQuantities.length) {
+      console.error(
+        "Metadata array length mismatch: productIds and quantities must be equal"
+      );
+      return;
+    }
+
+    const invalidId = productIds.find((id) => !id);
+    if (invalidId !== undefined) {
+      console.error("Empty productId found in metadata");
+      return;
+    }
+
+    const quantities = rawQuantities.map((q) => Number(q.trim()));
+    const invalidQty = quantities.find((q) => !Number.isInteger(q) || q <= 0);
+    if (invalidQty !== undefined) {
+      console.error(
+        "Invalid quantity in metadata (must be a positive integer)"
+      );
+      return;
+    }
 
     // Get line items from Stripe
     const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
