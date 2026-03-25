@@ -38,6 +38,15 @@ interface ImageWithUrl {
   } | null;
 }
 
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_COUNT = 10;
+
 function ImageUploaderContent(handle: DocumentHandle) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
@@ -52,6 +61,33 @@ function ImageUploaderContent(handle: DocumentHandle) {
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+
+    if (files.length > MAX_FILE_COUNT) {
+      setUploadProgress(`Error: Maximum ${MAX_FILE_COUNT} images allowed at once.`);
+      setTimeout(() => setUploadProgress(null), 3000);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!ALLOWED_MIME_TYPES.has(file.type)) {
+        setUploadProgress(
+          `Error: "${file.name}" is not an allowed type. Use JPEG, PNG, WebP, or GIF.`
+        );
+        setTimeout(() => setUploadProgress(null), 4000);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setUploadProgress(
+          `Error: "${file.name}" exceeds the 10 MB size limit.`
+        );
+        setTimeout(() => setUploadProgress(null), 4000);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+    }
 
     setIsUploading(true);
     setUploadProgress(`Uploading ${files.length} image(s)...`);
